@@ -77,9 +77,9 @@ int main(int argc, char **argv) {
         printf("Виртуальная мышь не создана: %s\n", strerror(errno));
         return 1;
     }
-    printf("Работает, режим %d. Колесо + правый клик: вкл/выкл поворот.\n", mode);
+    printf("Работает, режим %d. Нажатие на колесо: вкл/выкл поворот.\n", mode);
 
-    int on = 1, middle = 0, swallow = 0, dx = 0, dy = 0;
+    int on = 1, dx = 0, dy = 0;
     struct input_event e;
     while (read(in, &e, sizeof e) == sizeof e) {
         if (e.type == EV_REL && e.code == REL_X) {
@@ -97,13 +97,11 @@ int main(int argc, char **argv) {
             emit(out, EV_SYN, SYN_REPORT, 0);
             dx = dy = 0;
         } else if (e.type == EV_KEY) {
-            if (e.code == BTN_MIDDLE) middle = e.value;
-            if (e.code == BTN_RIGHT && e.value == 1 && middle) {
-                on = !on;
-                swallow = 1;
-                printf("Поворот %s\n", on ? "включён" : "выключен");
-            } else if (e.code == BTN_RIGHT && swallow) {
-                if (e.value == 0) swallow = 0;
+            if (e.code == BTN_MIDDLE) {
+                if (e.value == 1) {
+                    on = !on;
+                    printf("Поворот %s\n", on ? "включён" : "выключен");
+                }
             } else {
                 emit(out, EV_KEY, e.code, e.value);
             }
